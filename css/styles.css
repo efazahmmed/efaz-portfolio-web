@@ -2097,20 +2097,20 @@ footer {
     padding-block: 3.25rem;
   }
 
-  #projects .section-head--row {
+  .section-head--row {
     flex-direction: column;
     align-items: stretch;
     gap: 1rem;
   }
 
-  #projects .filter-bar {
+  .filter-bar {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     width: 100%;
     border-radius: var(--radius-md);
   }
 
-  #projects .filter-btn {
+  .filter-btn {
     min-width: 0;
     min-height: 44px;
     padding: 0.5rem 0.4rem;
