@@ -2107,14 +2107,29 @@ footer {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     width: 100%;
-    border-radius: var(--radius-md);
+    gap: 0.5rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
   }
 
   .filter-btn {
     min-width: 0;
     min-height: 44px;
     padding: 0.5rem 0.4rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
     line-height: 1.25;
+  }
+
+  .filter-btn.is-active {
+    border-color: transparent;
+  }
+
+  #webgl-canvas {
+    opacity: 0.28;
+    filter: none;
   }
 
   .container {
