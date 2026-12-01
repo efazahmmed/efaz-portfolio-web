@@ -181,8 +181,8 @@
       status: 'Completed',
       statusType: 'completed',
       organization: 'Patuakhali Science and Technology University, Bangladesh',
-      url: '',
-      urlLabel: '',
+      url: 'https://sazedul-portfolio.pages.dev/',
+      urlLabel: 'Visit Site',
       summary:
         'Designed and deployed an academic portfolio website for Prof. Dr. Md. Sazedul Hoque.',
       highlights: [
