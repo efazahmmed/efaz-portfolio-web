@@ -30,16 +30,14 @@
 
   function initThemeToggle() {
     var root = doc.documentElement;
-    var button = $('#btn-theme-toggle');
-    var icon = $('#theme-toggle-icon');
-    var label = $('#theme-toggle-label');
+    var buttons = $all('[data-theme-toggle]');
     var themeMeta = $('meta[name="theme-color"]');
     var fallbackTimer;
 
     function applyTheme(theme, persist) {
       var isLight = theme === 'light';
       root.setAttribute('data-theme', isLight ? 'light' : 'dark');
-      if (button) {
+      buttons.forEach(function (button) {
         button.setAttribute(
           'aria-label',
           isLight ? 'Switch to dark theme' : 'Switch to light theme'
@@ -48,9 +46,17 @@
           'title',
           isLight ? 'Switch to dark theme' : 'Switch to light theme'
         );
-      }
-      if (icon) icon.textContent = isLight ? '☾' : '☀';
-      if (label) label.textContent = isLight ? 'Dark' : 'Light';
+        var icon = $('[data-theme-icon]', button);
+        var label = $('[data-theme-label]', button);
+        if (icon) icon.textContent = isLight ? '☾' : '☀';
+        if (label) {
+          if (button.getAttribute('data-theme-label-mode') === 'current') {
+            label.textContent = isLight ? 'Light theme' : 'Dark theme';
+          } else {
+            label.textContent = isLight ? 'Dark' : 'Light';
+          }
+        }
+      });
       if (themeMeta) {
         themeMeta.setAttribute('content', isLight ? '#f4f6ff' : '#080711');
       }
@@ -63,7 +69,7 @@
 
     applyTheme(root.getAttribute('data-theme') === 'light' ? 'light' : 'dark', false);
 
-    if (button) {
+    buttons.forEach(function (button) {
       button.addEventListener('click', function () {
         var next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
 
@@ -81,7 +87,7 @@
         }
         showToast(next === 'light' ? 'Light theme enabled' : 'Dark theme enabled');
       });
-    }
+    });
   }
 
   function esc(str) {

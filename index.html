@@ -88,11 +88,12 @@
           type="button"
           id="btn-theme-toggle"
           class="icon-btn"
+          data-theme-toggle
           aria-label="Switch to light theme"
           title="Switch to light theme"
         >
-          <span class="icon-btn__glyph" id="theme-toggle-icon" aria-hidden="true">☀</span>
-          <span class="icon-btn__label" id="theme-toggle-label">Light</span>
+          <span class="icon-btn__glyph" data-theme-icon aria-hidden="true">☀</span>
+          <span class="icon-btn__label" data-theme-label>Light</span>
         </button>
 
         <button
@@ -141,6 +142,17 @@
         <a href="#timeline" class="mobile-nav__link">Journey</a>
         <a href="#contact" class="mobile-nav__link">Contact</a>
       </nav>
+      <button
+        type="button"
+        class="mobile-theme-toggle"
+        data-theme-toggle
+        data-theme-label-mode="current"
+        aria-label="Switch to light theme"
+        title="Switch to light theme"
+      >
+        <span class="icon-btn__glyph" data-theme-icon aria-hidden="true">☀</span>
+        <span data-theme-label>Light theme</span>
+      </button>
     </div>
   </header>
 
