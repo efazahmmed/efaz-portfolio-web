@@ -28,6 +28,62 @@
     return Array.prototype.slice.call((root || doc).querySelectorAll(sel));
   }
 
+  function initThemeToggle() {
+    var root = doc.documentElement;
+    var button = $('#btn-theme-toggle');
+    var icon = $('#theme-toggle-icon');
+    var label = $('#theme-toggle-label');
+    var themeMeta = $('meta[name="theme-color"]');
+    var fallbackTimer;
+
+    function applyTheme(theme, persist) {
+      var isLight = theme === 'light';
+      root.setAttribute('data-theme', isLight ? 'light' : 'dark');
+      if (button) {
+        button.setAttribute(
+          'aria-label',
+          isLight ? 'Switch to dark theme' : 'Switch to light theme'
+        );
+        button.setAttribute(
+          'title',
+          isLight ? 'Switch to dark theme' : 'Switch to light theme'
+        );
+      }
+      if (icon) icon.textContent = isLight ? '☾' : '☀';
+      if (label) label.textContent = isLight ? 'Dark' : 'Light';
+      if (themeMeta) {
+        themeMeta.setAttribute('content', isLight ? '#f4f6ff' : '#080711');
+      }
+      if (persist) {
+        try {
+          global.localStorage.setItem('portfolio-theme', isLight ? 'light' : 'dark');
+        } catch (e) {}
+      }
+    }
+
+    applyTheme(root.getAttribute('data-theme') === 'light' ? 'light' : 'dark', false);
+
+    if (button) {
+      button.addEventListener('click', function () {
+        var next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+
+        if (doc.startViewTransition) {
+          doc.startViewTransition(function () {
+            applyTheme(next, true);
+          });
+        } else {
+          root.classList.add('theme-transitioning');
+          applyTheme(next, true);
+          global.clearTimeout(fallbackTimer);
+          fallbackTimer = global.setTimeout(function () {
+            root.classList.remove('theme-transitioning');
+          }, 520);
+        }
+        showToast(next === 'light' ? 'Light theme enabled' : 'Dark theme enabled');
+      });
+    }
+  }
+
   function esc(str) {
     return String(str == null ? '' : str)
       .replace(/&/g, '&amp;')
@@ -1147,6 +1203,7 @@
   }
 
   function init() {
+    initThemeToggle();
     renderProfileSections();
     renderBeaconSelector();
     renderProjects();
@@ -1170,12 +1227,13 @@
         beacons: Data.BEACONS_3D,
         onBeaconSelect: updateBeaconInspector
       });
-    }
 
-    var hudLabel = $('#hud-theme-label');
-    if (hudLabel && Data.THEME) {
-      var modeSuffix = sceneApi && sceneApi.mode === 'canvas-3d-fallback' ? '3D Canvas' : '3D WebGL';
-      hudLabel.textContent = Data.THEME.name + ' · ' + modeSuffix;
+      if (sceneApi.lowPowerMode) {
+        var motionControl = $('#ctrl-motion');
+        var densityControl = $('#ctrl-density');
+        if (motionControl) motionControl.value = '0.7';
+        if (densityControl) densityControl.value = '0.7';
+      }
     }
 
     selectSkill('Python');

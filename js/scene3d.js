@@ -86,10 +86,25 @@
 
     var prefersReduced =
       global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var nav = global.navigator || {};
+    var mobileViewport =
+      global.matchMedia &&
+      (global.matchMedia('(max-width: 760px)').matches ||
+        global.matchMedia('(pointer: coarse)').matches);
+    var isLowPowerDevice = Boolean(
+      mobileViewport ||
+        (typeof nav.deviceMemory === 'number' && nav.deviceMemory <= 4) ||
+        (typeof nav.hardwareConcurrency === 'number' && nav.hardwareConcurrency <= 4) ||
+        (nav.connection && nav.connection.saveData)
+    );
+    var initialMotionScale = prefersReduced ? 0.25 : isLowPowerDevice ? 0.7 : 1;
+    var initialParticleDensity = isLowPowerDevice ? 0.7 : 1;
+    var minimumFrameInterval =
+      isLowPowerDevice || prefersReduced ? 1000 / 30 : 0;
 
     var state = {
-      motionScale: prefersReduced ? 0.25 : 1,
-      particleDensity: 1,
+      motionScale: initialMotionScale,
+      particleDensity: initialParticleDensity,
       wireframe: false,
       autoRotate: !prefersReduced,
       activeBeaconId: null,
@@ -107,6 +122,40 @@
       pulseStrength: 0,
       pulseRadius: 0.8
     };
+
+    function startAnimationLoop(drawFrame) {
+      var frameId = null;
+      var lastFrameTime = 0;
+
+      function scheduleFrame() {
+        if (frameId === null && !document.hidden) {
+          frameId = global.requestAnimationFrame(runFrame);
+        }
+      }
+
+      function runFrame(timestamp) {
+        frameId = null;
+        if (document.hidden) return;
+
+        if (!minimumFrameInterval || timestamp - lastFrameTime >= minimumFrameInterval) {
+          lastFrameTime = timestamp;
+          drawFrame();
+        }
+        scheduleFrame();
+      }
+
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) {
+          if (frameId !== null) global.cancelAnimationFrame(frameId);
+          frameId = null;
+        } else {
+          lastFrameTime = 0;
+          scheduleFrame();
+        }
+      });
+
+      scheduleFrame();
+    }
 
     function bindSharedInteractions(hitTestFn) {
       global.addEventListener(
@@ -210,11 +259,11 @@
       var THREE = global.THREE;
       var renderer = new THREE.WebGLRenderer({
         canvas: canvas,
-        antialias: true,
+        antialias: !isLowPowerDevice,
         alpha: true,
-        powerPreference: 'high-performance'
+        powerPreference: isLowPowerDevice ? 'low-power' : 'high-performance'
       });
-      renderer.setPixelRatio(Math.min(global.devicePixelRatio || 1, 2));
+      renderer.setPixelRatio(Math.min(global.devicePixelRatio || 1, isLowPowerDevice ? 1.5 : 2));
       renderer.setSize(global.innerWidth, global.innerHeight);
 
       var scene = new THREE.Scene();
@@ -633,7 +682,6 @@
       var elapsed = 0;
 
       function animate() {
-        requestAnimationFrame(animate);
         var dt = Math.min(0.05, clock.getDelta());
         elapsed += dt * (0.35 + state.motionScale * 0.9);
 
@@ -728,11 +776,15 @@
       });
 
       emitPulse();
-      setOptions({ particleDensity: 1, motionScale: state.motionScale });
-      animate();
+      setOptions({
+        particleDensity: initialParticleDensity,
+        motionScale: state.motionScale
+      });
+      startAnimationLoop(animate);
 
       return {
         mode: 'webgl',
+        lowPowerMode: isLowPowerDevice,
         setOptions: setOptions,
         emitPulse: emitPulse,
         resetCamera: resetCamera,
@@ -804,7 +856,6 @@
 
       var t = 0;
       function draw() {
-        requestAnimationFrame(draw);
         if (!ctx) return;
         var w = canvas.width;
         var h = canvas.height;
@@ -909,10 +960,11 @@
         }
       }
 
-      draw();
+      startAnimationLoop(draw);
 
       return {
         mode: 'canvas-3d-fallback',
+        lowPowerMode: isLowPowerDevice,
         setOptions: function (opts) {
           if (typeof opts.motionScale === 'number') state.motionScale = opts.motionScale;
           if (typeof opts.particleDensity === 'number') state.particleDensity = opts.particleDensity;

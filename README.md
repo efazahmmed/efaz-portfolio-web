@@ -9,6 +9,7 @@ An interactive, zero-build personal portfolio and CV web application in the **Cy
 - **Interactive 3D WebGL Engine (`js/scene3d.js`)**:
   - Powered by Three.js (`r147` UMD build) featuring nested geodesic polyhedra, torus-knot core, dual orbital rings, undulating wave mesh, drag-to-orbit rotation, mouse parallax, scroll-driven camera depth, expanding energy pulse waves, and raycasted clickable 3D orbital beacons.
   - Real-time **3D Lab** controls for Motion Intensity, Particle Density, Wireframe Core, Auto-Orbit, Pulse Wave, and Camera Reset.
+  - Adaptive mobile rendering caps pixel density and frame rate on touch/low-power devices, reduces scene detail, and pauses rendering while the page is hidden.
   - Includes a built-in 2D-canvas 3D-projection fallback so 3D visuals remain functional even offline or in environments without WebGL.
 - **Interactive CV & Project Explorer**:
   - **Filterable Projects & Research** with an Architecture Detail Modal (`Softengen.com`, `RoutineScraperDIU.com`, `Fishers Safety Network — MARISAFE`, `AI & ML for Climate Change & Sustainability`, `Academic Portfolio — Prof. Dr. Md. Sazedul Hoque`, `Routine Scraper — Python Automation Utility`, and `Personal Developer & Design Portfolio`).

@@ -4,6 +4,21 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#080711" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('portfolio-theme');
+        var theme = saved === 'light' || saved === 'dark'
+          ? saved
+          : (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+        document.documentElement.setAttribute('data-theme', theme);
+        document.querySelector('meta[name="theme-color"]').setAttribute(
+          'content',
+          theme === 'light' ? '#f4f6ff' : '#080711'
+        );
+      } catch (e) {}
+    })();
+  </script>
   <meta
     name="description"
     content="Portfolio of Efaz Ahmmed Asfi — Software Engineering Student, Full-Stack Developer, Student Leader, and AI & Sustainability Researcher in Bangladesh."
@@ -69,6 +84,17 @@
       </nav>
 
       <div class="header-actions">
+        <button
+          type="button"
+          id="btn-theme-toggle"
+          class="icon-btn"
+          aria-label="Switch to light theme"
+          title="Switch to light theme"
+        >
+          <span class="icon-btn__glyph" id="theme-toggle-icon" aria-hidden="true">☀</span>
+          <span class="icon-btn__label" id="theme-toggle-label">Light</span>
+        </button>
+
         <button
           type="button"
           id="btn-studio-toggle"
@@ -185,13 +211,6 @@
 
         <!-- Interactive 3D Viewport Window -->
         <div class="hero-stage-ui reveal" data-reveal-delay="120">
-          <div class="stage-hud-top">
-            <span class="hud-badge" id="hud-scene-mode">
-              <span class="hud-badge__pulse"></span>
-              <span id="hud-theme-label">Cyber 3D</span>
-            </span>
-          </div>
-
           <div class="portrait-depth">
             <img
               class="portrait-depth__image"
