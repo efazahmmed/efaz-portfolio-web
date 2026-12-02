@@ -27,6 +27,7 @@ E:\efaz portfolio web\
 │   └── styles.css      # Cyber Architect theme palette, glassmorphism, 3D tilt, responsive & print CSS
 ├── js/
 │   ├── data.js         # Structured CV data, Cyber theme metadata, projects, skills, and timeline
+│   ├── theme.js        # Early, standalone light/dark theme initialization and toggle
 │   ├── scene3d.js      # Three.js WebGL Cyber 3D world + raycasted beacons + 2D-canvas 3D fallback
 │   └── main.js         # UI filters, modals, command palette, copy actions, and 3D Lab bindings
 └── README.md

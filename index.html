@@ -6,17 +6,23 @@
   <meta name="theme-color" content="#080711" />
   <script>
     (function () {
+      var theme = 'dark';
+      var saved = null;
       try {
-        var saved = localStorage.getItem('portfolio-theme');
-        var theme = saved === 'light' || saved === 'dark'
-          ? saved
-          : (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
-        document.documentElement.setAttribute('data-theme', theme);
-        document.querySelector('meta[name="theme-color"]').setAttribute(
-          'content',
-          theme === 'light' ? '#f4f6ff' : '#080711'
-        );
+        saved = localStorage.getItem('portfolio-theme');
       } catch (e) {}
+
+      if (saved === 'light' || saved === 'dark') {
+        theme = saved;
+      } else if (window.matchMedia('(prefers-color-scheme: light)').matches) {
+        theme = 'light';
+      }
+
+      document.documentElement.setAttribute('data-theme', theme);
+      document.querySelector('meta[name="theme-color"]').setAttribute(
+        'content',
+        theme === 'light' ? '#f4f6ff' : '#080711'
+      );
     })();
   </script>
   <meta
@@ -550,6 +556,7 @@
   <div id="toast-root" class="toast-root" aria-live="polite"></div>
 
   <!-- Three.js r147 UMD build (deferred so HTML/CSS render instantly; works on http:// and file://) -->
+  <script src="js/theme.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
   <script defer src="js/data.js"></script>
   <script defer src="js/scene3d.js"></script>

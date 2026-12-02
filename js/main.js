@@ -28,65 +28,9 @@
     return Array.prototype.slice.call((root || doc).querySelectorAll(sel));
   }
 
-  function initThemeToggle() {
-    var root = doc.documentElement;
-    var buttons = $all('[data-theme-toggle]');
-    var themeMeta = $('meta[name="theme-color"]');
-    var fallbackTimer;
-
-    function applyTheme(theme, persist) {
-      var isLight = theme === 'light';
-      root.setAttribute('data-theme', isLight ? 'light' : 'dark');
-      buttons.forEach(function (button) {
-        button.setAttribute(
-          'aria-label',
-          isLight ? 'Switch to dark theme' : 'Switch to light theme'
-        );
-        button.setAttribute(
-          'title',
-          isLight ? 'Switch to dark theme' : 'Switch to light theme'
-        );
-        var icon = $('[data-theme-icon]', button);
-        var label = $('[data-theme-label]', button);
-        if (icon) icon.textContent = isLight ? '☾' : '☀';
-        if (label) {
-          if (button.getAttribute('data-theme-label-mode') === 'current') {
-            label.textContent = isLight ? 'Light theme' : 'Dark theme';
-          } else {
-            label.textContent = isLight ? 'Dark' : 'Light';
-          }
-        }
-      });
-      if (themeMeta) {
-        themeMeta.setAttribute('content', isLight ? '#f4f6ff' : '#080711');
-      }
-      if (persist) {
-        try {
-          global.localStorage.setItem('portfolio-theme', isLight ? 'light' : 'dark');
-        } catch (e) {}
-      }
-    }
-
-    applyTheme(root.getAttribute('data-theme') === 'light' ? 'light' : 'dark', false);
-
-    buttons.forEach(function (button) {
-      button.addEventListener('click', function () {
-        var next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
-
-        if (doc.startViewTransition) {
-          doc.startViewTransition(function () {
-            applyTheme(next, true);
-          });
-        } else {
-          root.classList.add('theme-transitioning');
-          applyTheme(next, true);
-          global.clearTimeout(fallbackTimer);
-          fallbackTimer = global.setTimeout(function () {
-            root.classList.remove('theme-transitioning');
-          }, 520);
-        }
-        showToast(next === 'light' ? 'Light theme enabled' : 'Dark theme enabled');
-      });
+  function initThemeFeedback() {
+    global.addEventListener('portfolio-theme-change', function (event) {
+      showToast(event.detail.theme === 'light' ? 'Light theme enabled' : 'Dark theme enabled');
     });
   }
 
@@ -1209,7 +1153,7 @@
   }
 
   function init() {
-    initThemeToggle();
+    initThemeFeedback();
     renderProfileSections();
     renderBeaconSelector();
     renderProjects();
