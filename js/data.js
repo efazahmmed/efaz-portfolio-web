@@ -1,18 +1,18 @@
 /**
  * Structured portfolio & CV data for Efaz Ahmmed Asfi.
- * Edit this file to update projects, experience, skills, or Cyber theme metadata.
+ * Edit this file to update projects, experience, skills, or theme metadata.
  */
 (function (global) {
   'use strict';
 
   var THEME = {
-    id: 'architect',
-    name: 'Cyber 3D',
+    id: 'coastal-research',
+    name: 'Coastal Research',
     colors: {
-      bg: '#080711',
-      primary: '#8b7dff',
-      secondary: '#ff4da6',
-      accent: '#00f5d4'
+      bg: '#0b1719',
+      primary: '#63d5c3',
+      secondary: '#e5ad72',
+      accent: '#b5e5d2'
     }
   };
 
@@ -53,41 +53,6 @@
       }
     ]
   };
-
-  var BEACONS_3D = [
-    {
-      id: 'beacon-fullstack',
-      label: 'Platforms',
-      sublabel: 'Softengen & RoutineScraperDIU',
-      targetSection: '#projects',
-      filter: 'platforms',
-      position: [-2.8, 1.35, 0.8]
-    },
-    {
-      id: 'beacon-marisafe',
-      label: 'MARISAFE',
-      sublabel: 'Fishers Safety Network · PSTU',
-      targetSection: '#projects',
-      filter: 'research',
-      position: [2.9, 1.1, -0.4]
-    },
-    {
-      id: 'beacon-climate',
-      label: 'Climate AI',
-      sublabel: 'ML Research & Publication',
-      targetSection: '#projects',
-      filter: 'research',
-      position: [2.35, -1.45, 1.1]
-    },
-    {
-      id: 'beacon-leadership',
-      label: 'DIU SEC',
-      sublabel: 'Secretary · CODETRAP',
-      targetSection: '#timeline',
-      filter: 'leadership',
-      position: [-2.55, -1.3, -0.9]
-    }
-  ];
 
   var PROJECTS = [
     {
@@ -366,7 +331,6 @@
   global.PortfolioData = {
     THEME: THEME,
     PROFILE: PROFILE,
-    BEACONS_3D: BEACONS_3D,
     PROJECTS: PROJECTS,
     SKILL_GROUPS: SKILL_GROUPS,
     TIMELINE: TIMELINE

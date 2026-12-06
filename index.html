@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="architect">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#080711" />
+  <meta name="theme-color" content="#0b1719" />
   <script>
     (function () {
       var theme = 'dark';
@@ -21,7 +21,7 @@
       document.documentElement.setAttribute('data-theme', theme);
       document.querySelector('meta[name="theme-color"]').setAttribute(
         'content',
-        theme === 'light' ? '#f4f6ff' : '#080711'
+        theme === 'light' ? '#f3f5ef' : '#0b1719'
       );
     })();
   </script>
@@ -29,24 +29,24 @@
     name="description"
     content="Portfolio of Efaz Ahmmed Asfi — Software Engineering Student, Full-Stack Developer, Student Leader, and AI & Sustainability Researcher in Bangladesh."
   />
-  <meta property="og:title" content="Efaz Ahmmed Asfi — Cyber 3D Portfolio" />
+  <meta property="og:title" content="Efaz Ahmmed Asfi — Portfolio" />
   <meta
     property="og:description"
     content="Full-Stack Developer, Founder of Softengen.com & RoutineScraperDIU.com, DIU Software Engineering Club Secretary, and MARISAFE & Climate AI Researcher."
   />
   <meta property="og:type" content="website" />
-  <title>Efaz Ahmmed Asfi — Software Engineer &amp; Cyber 3D Portfolio</title>
+  <title>Efaz Ahmmed Asfi — Software Engineer &amp; Full-Stack Developer</title>
 
   <link
     rel="icon"
     type="image/svg+xml"
-    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23080711'/%3E%3Crect x='3' y='3' width='58' height='58' rx='11' fill='none' stroke='%238b7dff' stroke-width='2.5'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='700' font-size='26' fill='%2300f5d4'%3EEA%3C/text%3E%3C/svg%3E"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1719'/%3E%3Crect x='3' y='3' width='58' height='58' rx='11' fill='none' stroke='%2363d5c3' stroke-width='2.5'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='700' font-size='26' fill='%2363d5c3'%3EEA%3C/text%3E%3C/svg%3E"
   />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Space+Mono:wght@400;700&display=swap"
     rel="stylesheet"
   />
 
@@ -60,10 +60,9 @@
     <div id="scroll-progress-bar" class="scroll-progress__bar"></div>
   </div>
 
-  <!-- Full-Viewport Interactive 3D Canvas -->
-  <div id="scene-stage" class="scene-stage" aria-hidden="true">
-    <canvas id="webgl-canvas"></canvas>
-    <div id="beacon-overlay" class="beacon-overlay"></div>
+  <!-- Full-Viewport Particle Background -->
+  <div id="particle-stage" class="particle-stage" aria-hidden="true">
+    <canvas id="particle-canvas"></canvas>
   </div>
 
   <!-- Custom Pointer Reticle (desktop fine pointer only) -->
@@ -81,84 +80,74 @@
         </span>
       </a>
 
-      <nav class="main-nav" aria-label="Primary navigation">
-        <a href="#hero" class="nav-link is-active" data-section="hero">Overview</a>
-        <a href="#projects" class="nav-link" data-section="projects">Projects</a>
-        <a href="#skills" class="nav-link" data-section="skills">Skills</a>
-        <a href="#timeline" class="nav-link" data-section="timeline">Journey</a>
-        <a href="#contact" class="nav-link" data-section="contact">Contact</a>
-      </nav>
-
       <div class="header-actions">
         <button
           type="button"
-          id="btn-theme-toggle"
-          class="icon-btn"
-          data-theme-toggle
-          aria-label="Switch to light theme"
-          title="Switch to light theme"
-        >
-          <span class="icon-btn__glyph" data-theme-icon aria-hidden="true">☀</span>
-          <span class="icon-btn__label" data-theme-label>Light</span>
-        </button>
-
-        <button
-          type="button"
-          id="btn-studio-toggle"
-          class="icon-btn"
-          aria-expanded="false"
-          aria-controls="theme-studio"
-          title="Open Cyber 3D Scene Lab"
-        >
-          <span class="icon-btn__glyph" aria-hidden="true">◈</span>
-          <span class="icon-btn__label">3D Lab</span>
-        </button>
-
-        <button
-          type="button"
-          id="btn-cmd-palette"
-          class="icon-btn icon-btn--kbd"
-          title="Open Command Palette (Ctrl+K)"
-        >
-          <span class="icon-btn__glyph" aria-hidden="true">&gt;_</span>
-          <kbd>Ctrl+K</kbd>
-        </button>
-
-        <button
-          type="button"
           id="btn-mobile-menu"
-          class="mobile-menu-btn"
+          class="menu-toggle"
           aria-expanded="false"
-          aria-controls="mobile-drawer"
-          aria-label="Toggle navigation menu"
+          aria-controls="site-menu"
+          aria-label="Open navigation menu"
         >
-          <span></span>
-          <span></span>
-          <span></span>
+          <span class="menu-toggle__label" aria-hidden="true">
+            <span class="menu-toggle__word menu-toggle__word--menu">MENU</span>
+            <span class="menu-toggle__word menu-toggle__word--menu-copy">MENU</span>
+            <span class="menu-toggle__word menu-toggle__word--close">CLOSE</span>
+            <span class="menu-toggle__word menu-toggle__word--close-copy">CLOSE</span>
+          </span>
         </button>
       </div>
     </div>
 
-    <!-- Mobile Navigation Drawer -->
-    <div id="mobile-drawer" class="mobile-drawer" hidden>
-      <nav class="mobile-nav" aria-label="Mobile navigation">
-        <a href="#hero" class="mobile-nav__link">Overview</a>
-        <a href="#projects" class="mobile-nav__link">Projects</a>
-        <a href="#skills" class="mobile-nav__link">Skills</a>
-        <a href="#timeline" class="mobile-nav__link">Journey</a>
-        <a href="#contact" class="mobile-nav__link">Contact</a>
+    <div id="site-menu" class="site-menu" aria-hidden="true" inert>
+      <nav class="site-menu__links" aria-label="Primary navigation">
+        <a href="#timeline" class="site-menu__link" data-section="timeline" aria-label="About">
+          <span class="site-menu__line" aria-hidden="true">
+            <span class="site-menu__letter">A</span><span class="site-menu__letter">B</span><span class="site-menu__letter">O</span><span class="site-menu__letter">U</span><span class="site-menu__letter">T</span>
+          </span>
+          <span class="site-menu__line site-menu__line--clone" aria-hidden="true">
+            <span class="site-menu__letter">A</span><span class="site-menu__letter">B</span><span class="site-menu__letter">O</span><span class="site-menu__letter">U</span><span class="site-menu__letter">T</span>
+          </span>
+        </a>
+        <a href="#skills" class="site-menu__link" data-section="skills" aria-label="Skills">
+          <span class="site-menu__line" aria-hidden="true">
+            <span class="site-menu__letter">S</span><span class="site-menu__letter">K</span><span class="site-menu__letter">I</span><span class="site-menu__letter">L</span><span class="site-menu__letter">L</span><span class="site-menu__letter">S</span>
+          </span>
+          <span class="site-menu__line site-menu__line--clone" aria-hidden="true">
+            <span class="site-menu__letter">S</span><span class="site-menu__letter">K</span><span class="site-menu__letter">I</span><span class="site-menu__letter">L</span><span class="site-menu__letter">L</span><span class="site-menu__letter">S</span>
+          </span>
+        </a>
+        <a href="#projects" class="site-menu__link" data-section="projects" aria-label="Projects">
+          <span class="site-menu__line" aria-hidden="true">
+            <span class="site-menu__letter">P</span><span class="site-menu__letter">R</span><span class="site-menu__letter">O</span><span class="site-menu__letter">J</span><span class="site-menu__letter">E</span><span class="site-menu__letter">C</span><span class="site-menu__letter">T</span><span class="site-menu__letter">S</span>
+          </span>
+          <span class="site-menu__line site-menu__line--clone" aria-hidden="true">
+            <span class="site-menu__letter">P</span><span class="site-menu__letter">R</span><span class="site-menu__letter">O</span><span class="site-menu__letter">J</span><span class="site-menu__letter">E</span><span class="site-menu__letter">C</span><span class="site-menu__letter">T</span><span class="site-menu__letter">S</span>
+          </span>
+        </a>
+        <a href="#contact" class="site-menu__link" data-section="contact" aria-label="Contact">
+          <span class="site-menu__line" aria-hidden="true">
+            <span class="site-menu__letter">C</span><span class="site-menu__letter">O</span><span class="site-menu__letter">N</span><span class="site-menu__letter">T</span><span class="site-menu__letter">A</span><span class="site-menu__letter">C</span><span class="site-menu__letter">T</span>
+          </span>
+          <span class="site-menu__line site-menu__line--clone" aria-hidden="true">
+            <span class="site-menu__letter">C</span><span class="site-menu__letter">O</span><span class="site-menu__letter">N</span><span class="site-menu__letter">T</span><span class="site-menu__letter">A</span><span class="site-menu__letter">C</span><span class="site-menu__letter">T</span>
+          </span>
+        </a>
       </nav>
-      <button
-        type="button"
-        class="mobile-theme-toggle"
-        data-theme-toggle
-        data-theme-label-mode="current"
-        aria-label="Switch to light theme"
-        title="Switch to light theme"
-      >
-        <span class="icon-btn__glyph" data-theme-icon aria-hidden="true">☀</span>
-        <span data-theme-label>Light theme</span>
-      </button>
+      <div class="site-menu__tools">
+        <button
+          type="button"
+          class="mobile-theme-toggle site-menu__tool"
+          data-theme-toggle
+          data-theme-label-mode="current"
+          aria-label="Switch theme"
+          title="Switch theme"
+        >
+          <span class="icon-btn__glyph" data-theme-icon aria-hidden="true">☀</span>
+          <span data-theme-label>Theme</span>
+        </button>
+        <button type="button" id="btn-print-cv" class="btn btn--outline site-menu__tool">Print CV</button>
+      </div>
     </div>
   </header>
 
@@ -180,8 +169,19 @@
             <span>Bangladesh &middot; DIU Software Engineering</span>
           </div>
 
-          <h1 class="hero-title">
-            <span class="hero-title__name">Efaz Ahmmed Asfi</span>
+          <h1 class="hero-title" aria-label="Hello, World! I'm Efaz Asfi">
+            <span class="hero-title__greeting" aria-hidden="true">
+              <span class="hero-title__greeting-cycle">
+                <span id="hero-greeting-current" class="hero-title__greeting-word">Hello</span>
+                <span
+                  id="hero-greeting-next"
+                  class="hero-title__greeting-word"
+                  aria-hidden="true"
+                ></span>
+              </span>
+              <span class="hero-title__greeting-world"> World!</span>
+            </span>
+            <span class="hero-title__name">I'm Efaz <em>Asfi</em></span>
           </h1>
 
           <div class="hero-role-row" aria-live="polite">
@@ -194,40 +194,70 @@
 
           <div class="hero-cta-row">
             <a href="#projects" class="btn btn--primary">
-              <span>Projects</span>
+              <span>My Projects</span>
               <span aria-hidden="true">&rarr;</span>
             </a>
-            <button type="button" id="btn-hero-3d-focus" class="btn btn--glass">
-              <span>3D Lab</span>
-            </button>
-            <button type="button" id="btn-print-cv" class="btn btn--outline">
-              <span>Print CV</span>
-            </button>
+            <a href="#timeline" class="btn btn--outline">About Me</a>
           </div>
 
           <div class="hero-quick-links">
-            <button type="button" class="chip-link" data-copy="efazahmmed@gmail.com" title="Copy email">
-              <span class="chip-link__dot"></span>
-              efazahmmed@gmail.com
+            <button
+              type="button"
+              class="chip-link hero-social-link"
+              data-copy="efazahmmed@gmail.com"
+              aria-label="Copy email address"
+              title="Copy email address"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <rect x="3" y="5" width="18" height="14" rx="1.5"></rect>
+                <path d="m4 7 8 6 8-6"></path>
+              </svg>
             </button>
             <a
               href="https://www.linkedin.com/in/efaz-ahmmed-89a21724a"
               target="_blank"
               rel="noopener noreferrer"
-              class="chip-link"
+              class="chip-link hero-social-link"
+              aria-label="LinkedIn profile"
+              title="LinkedIn"
             >
-              LinkedIn &nearr;
+              <span class="hero-social-text" aria-hidden="true">in</span>
             </a>
-            <a href="https://softengen.com" target="_blank" rel="noopener noreferrer" class="chip-link">
-              Softengen.com &nearr;
+            <a
+              href="https://softengen.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="chip-link hero-social-link"
+              aria-label="Softengen"
+              title="Softengen"
+            >
+              <span class="hero-social-text" aria-hidden="true">S</span>
             </a>
-            <a href="https://routinescraperdiu.com" target="_blank" rel="noopener noreferrer" class="chip-link">
-              RoutineScraperDIU.com &nearr;
+            <a
+              href="https://routinescraperdiu.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="chip-link hero-social-link"
+              aria-label="RoutineScraper DIU"
+              title="RoutineScraper DIU"
+            >
+              <span class="hero-social-text" aria-hidden="true">R</span>
             </a>
+            <button
+              type="button"
+              id="btn-particle-settings"
+              class="chip-link hero-social-link"
+              aria-label="Open particle controls"
+              aria-controls="theme-studio"
+              aria-expanded="false"
+              title="Particle controls"
+            >
+              <span class="hero-social-text" aria-hidden="true">✦</span>
+            </button>
           </div>
         </div>
 
-        <!-- Interactive 3D Viewport Window -->
+        <!-- Portrait Stage -->
         <div class="hero-stage-ui reveal" data-reveal-delay="120">
           <div class="portrait-depth">
             <img
@@ -237,53 +267,146 @@
               decoding="async"
               fetchpriority="high"
             />
+            <img
+              class="portrait-depth__glitch"
+              src="assets/profile-portrait.png"
+              alt=""
+              aria-hidden="true"
+              decoding="async"
+            />
           </div>
 
-          <!-- Transparent drag/interaction hitbox for 3D scene -->
-          <div
-            id="hero-3d-hitbox"
-            class="hero-3d-hitbox"
-            role="region"
-            aria-label="Interactive 3D viewport"
-            tabindex="0"
-          ></div>
-
-          <!-- Active 3D Beacon Inspector Card -->
-          <div class="beacon-card glass-panel" id="beacon-inspector">
-            <div class="beacon-card__head">
-              <div>
-                <span class="eyebrow-label" id="beacon-sublabel">3D Node</span>
-                <h2 class="beacon-card__title" id="beacon-title">Platforms</h2>
-              </div>
-              <button type="button" id="btn-beacon-pulse" class="btn-mini">
-                Pulse
-              </button>
-            </div>
-            <div class="beacon-card__actions">
-              <div class="beacon-selector" id="beacon-selector" role="tablist" aria-label="3D orbital nodes">
-                <!-- Populated by main.js -->
-              </div>
-              <button type="button" id="btn-beacon-jump" class="btn-link" hidden>
-                View &rarr;
-              </button>
-            </div>
-          </div>
         </div>
       </div>
 
-      <!-- Highlights Metric Strip -->
-      <div class="container">
-        <div class="highlights-grid reveal" id="highlights-grid" data-reveal-delay="180">
-          <!-- Populated by main.js -->
-        </div>
-      </div>
-
-      <a class="scroll-cue" href="#projects" aria-label="Scroll to projects">
+      <a class="scroll-cue" href="#highlights-grid" aria-label="Scroll to explore">
         <span class="scroll-cue__label">Scroll to explore</span>
         <span class="scroll-cue__track" aria-hidden="true">
           <span class="scroll-cue__orb"></span>
         </span>
       </a>
+    </section>
+
+    <a class="hero-chat-fab" href="#contact" aria-label="Contact Efaz">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5 8 8 0 0 1-3.5-.8L4 20l1.5-4A7.5 7.5 0 1 1 20 11.5Z"></path>
+        <path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01" stroke-linecap="round"></path>
+      </svg>
+    </a>
+
+    <div class="affiliation-marquee" role="region" aria-label="Platforms and affiliations">
+      <div class="affiliation-marquee__viewport">
+        <div class="affiliation-marquee__track">
+          <div class="affiliation-marquee__group" role="list" aria-label="Platforms and affiliations">
+            <span role="listitem">Softengen</span>
+            <span role="listitem">RoutineScraper DIU</span>
+            <span role="listitem">MARISAFE Research</span>
+            <span role="listitem">DIU Software Engineering Club</span>
+            <span role="listitem">PSTU</span>
+          </div>
+          <div class="affiliation-marquee__group" aria-hidden="true">
+            <span>Softengen</span>
+            <span>RoutineScraper DIU</span>
+            <span>MARISAFE Research</span>
+            <span>DIU Software Engineering Club</span>
+            <span>PSTU</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Highlights Metric Strip -->
+    <div class="container highlights-container">
+      <div class="highlights-grid reveal" id="highlights-grid" data-reveal-delay="180">
+        <!-- Populated by main.js -->
+      </div>
+    </div>
+
+    <!-- TIMELINE: EXPERIENCE, LEADERSHIP & EDUCATION -->
+    <section id="timeline" class="section">
+      <div class="container">
+        <div class="section-head section-head--row reveal">
+          <div>
+            <h2 class="section-title">Experience, Leadership &amp; Education</h2>
+          </div>
+
+          <div class="filter-bar" role="tablist" aria-label="Filter timeline">
+            <button type="button" class="filter-btn is-active" data-timeline-filter="all" role="tab" aria-selected="true">All</button>
+            <button type="button" class="filter-btn" data-timeline-filter="experience" role="tab" aria-selected="false">Experience</button>
+            <button type="button" class="filter-btn" data-timeline-filter="leadership" role="tab" aria-selected="false">Leadership</button>
+            <button type="button" class="filter-btn" data-timeline-filter="education" role="tab" aria-selected="false">Education</button>
+          </div>
+        </div>
+
+        <div class="timeline-wrapper">
+          <div class="timeline-spine" aria-hidden="true">
+            <div id="timeline-spine-fill" class="timeline-spine__fill"></div>
+          </div>
+          <div id="timeline-list" class="timeline-list">
+            <!-- Populated by main.js -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SKILLS MATRIX SECTION -->
+    <section id="skills" class="section">
+      <div class="container">
+        <div class="section-head reveal">
+          <h2 class="section-title">Technical Skills</h2>
+        </div>
+      </div>
+
+      <div class="skills-logo-cloud" role="region" aria-label="Technology stack logos">
+        <div class="skills-logo-cloud__viewport" tabindex="0" aria-label="Technology stack">
+          <div id="skills-logo-track" class="skills-logo-cloud__track"></div>
+        </div>
+      </div>
+
+      <div class="container">
+        <div class="skills-focus-grid" aria-label="Areas of focus">
+          <article class="skills-focus-card glass-panel reveal" data-reveal-delay="0">
+            <span class="skills-focus-card__index">01 / ENGINEERING</span>
+            <h3>Build from idea to launch.</h3>
+            <p>Design, develop, and deploy useful web platforms and automation tools.</p>
+            <a href="#projects">Explore selected work <span aria-hidden="true">&rarr;</span></a>
+          </article>
+          <article class="skills-focus-card glass-panel reveal" data-reveal-delay="80">
+            <span class="skills-focus-card__index">02 / DESIGN</span>
+            <h3>Make complex things clear.</h3>
+            <p>Bring interface design and full-stack engineering together for intuitive products.</p>
+            <a href="#projects">See the projects <span aria-hidden="true">&rarr;</span></a>
+          </article>
+          <article class="skills-focus-card glass-panel reveal" data-reveal-delay="160">
+            <span class="skills-focus-card__index">03 / RESEARCH</span>
+            <h3>Build for real-world impact.</h3>
+            <p>Apply software and data to fisheries safety, climate resilience, and sustainability.</p>
+            <a href="#contact">Discuss an idea <span aria-hidden="true">&rarr;</span></a>
+          </article>
+        </div>
+
+        <div class="skills-layout">
+          <div class="skills-panel glass-panel reveal">
+            <div class="skills-tabs" id="skills-tabs" role="tablist" aria-label="Skill categories">
+              <!-- Populated by main.js -->
+            </div>
+
+            <div id="skills-groups-container" class="skills-groups-container">
+              <!-- Populated by main.js -->
+            </div>
+          </div>
+
+          <aside class="skills-inspector glass-panel reveal" data-reveal-delay="120" aria-live="polite">
+            <h3 id="skill-inspector-title" class="skills-inspector__title">Python</h3>
+            <div id="skill-inspector-projects" class="skill-matches">
+              <!-- Populated by main.js -->
+            </div>
+            <button type="button" id="btn-filter-by-skill" class="btn btn--primary btn--full" hidden>
+              Filter Projects &rarr;
+            </button>
+          </aside>
+        </div>
+      </div>
     </section>
 
     <!-- PROJECTS & RESEARCH SECTION -->
@@ -313,69 +436,18 @@
       </div>
     </section>
 
-    <!-- SKILLS MATRIX SECTION -->
-    <section id="skills" class="section">
-      <div class="container">
-        <div class="section-head reveal">
-          <h2 class="section-title">Technical Skills</h2>
-        </div>
-
-        <div class="skills-layout">
-          <div class="skills-panel glass-panel reveal">
-            <div class="skills-tabs" id="skills-tabs" role="tablist" aria-label="Skill categories">
-              <!-- Populated by main.js -->
-            </div>
-
-            <div id="skills-groups-container" class="skills-groups-container">
-              <!-- Populated by main.js -->
-            </div>
-          </div>
-
-          <aside class="skills-inspector glass-panel reveal" data-reveal-delay="120" aria-live="polite">
-            <h3 id="skill-inspector-title" class="skills-inspector__title">Python</h3>
-            <div id="skill-inspector-projects" class="skill-matches">
-              <!-- Populated by main.js -->
-            </div>
-            <button type="button" id="btn-filter-by-skill" class="btn btn--primary btn--full" hidden>
-              Filter Projects &rarr;
-            </button>
-          </aside>
-        </div>
-      </div>
-    </section>
-
-    <!-- TIMELINE: EXPERIENCE, LEADERSHIP & EDUCATION -->
-    <section id="timeline" class="section">
-      <div class="container">
-        <div class="section-head section-head--row reveal">
-          <div>
-            <h2 class="section-title">Experience, Leadership &amp; Education</h2>
-          </div>
-
-          <div class="filter-bar" role="tablist" aria-label="Filter timeline">
-            <button type="button" class="filter-btn is-active" data-timeline-filter="all" role="tab" aria-selected="true">All</button>
-            <button type="button" class="filter-btn" data-timeline-filter="experience" role="tab" aria-selected="false">Experience</button>
-            <button type="button" class="filter-btn" data-timeline-filter="leadership" role="tab" aria-selected="false">Leadership</button>
-            <button type="button" class="filter-btn" data-timeline-filter="education" role="tab" aria-selected="false">Education</button>
-          </div>
-        </div>
-
-        <div class="timeline-wrapper">
-          <div class="timeline-spine" aria-hidden="true">
-            <div id="timeline-spine-fill" class="timeline-spine__fill"></div>
-          </div>
-          <div id="timeline-list" class="timeline-list">
-            <!-- Populated by main.js -->
-          </div>
-        </div>
-      </div>
-    </section>
-
     <!-- CONTACT SECTION -->
     <section id="contact" class="section section--last">
       <div class="container">
-        <div class="section-head reveal">
-          <h2 class="section-title">Contact</h2>
+        <div class="contact-intro reveal">
+          <div>
+            <span class="eyebrow-label">04 / SAY HELLO</span>
+            <h2>Have an idea?<br /><em>Let's build it.</em></h2>
+            <p>For software projects, research, or collaboration, send me a message.</p>
+          </div>
+          <a class="contact-intro__link" href="#contact-form">
+            Start a conversation <span aria-hidden="true">&nearr;</span>
+          </a>
         </div>
 
         <div class="contact-grid">
@@ -458,27 +530,46 @@
   <!-- FOOTER -->
   <footer class="site-footer">
     <div class="container footer-inner">
-      <div>
-        <strong>Efaz Ahmmed Asfi</strong> &middot; Bangladesh
+      <div class="footer-brand">
+        <a href="#hero" class="footer-brand__name">
+          <span class="brand__mark" aria-hidden="true">EA</span>
+          <strong>Efaz Ahmmed Asfi</strong>
+        </a>
+        <p>Software engineering · Full-stack development · Research</p>
       </div>
-      <div class="footer-meta">
-        <span><kbd>Ctrl+K</kbd></span>
+
+      <nav class="footer-nav" aria-label="Footer navigation">
+        <a href="#timeline">About</a>
+        <a href="#skills">Skills</a>
+        <a href="#projects">Projects</a>
+        <a href="#contact">Contact</a>
+      </nav>
+
+      <div class="footer-connect">
+        <span class="eyebrow-label">CONNECT</span>
+        <a href="https://www.linkedin.com/in/efaz-ahmmed-89a21724a" target="_blank" rel="noopener noreferrer">LinkedIn &nearr;</a>
+        <a href="mailto:efazahmmed@gmail.com">Email &nearr;</a>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; Efaz Ahmmed Asfi &middot; Bangladesh</span>
+        <span><kbd>Ctrl+K</kbd> Quick navigation</span>
       </div>
     </div>
   </footer>
 
-  <!-- INTERACTIVE CYBER 3D STUDIO DRAWER -->
+  <!-- PARTICLE BACKGROUND CONTROLS -->
   <aside
     id="theme-studio"
     class="theme-studio glass-panel"
-    aria-label="Cyber 3D Scene Controls"
+    aria-label="Particle background controls"
     hidden
   >
     <div class="theme-studio__head">
       <div>
-        <h3>3D Controls</h3>
+        <h3>Particle Controls</h3>
       </div>
-      <button type="button" id="btn-studio-close" class="btn-mini" aria-label="Close 3D Lab">&times;</button>
+      <button type="button" id="btn-studio-close" class="btn-mini" aria-label="Close particle controls">&times;</button>
     </div>
 
     <div class="studio-block">
@@ -494,12 +585,8 @@
 
       <div class="studio-toggles">
         <label class="toggle-chip">
-          <input type="checkbox" id="ctrl-wireframe" />
-          <span>Wireframe</span>
-        </label>
-        <label class="toggle-chip">
-          <input type="checkbox" id="ctrl-autorotate" checked />
-          <span>Auto Orbit</span>
+          <input type="checkbox" id="ctrl-drift" checked />
+          <span>Drift</span>
         </label>
       </div>
 
@@ -555,11 +642,9 @@
   <!-- TOAST REGION -->
   <div id="toast-root" class="toast-root" aria-live="polite"></div>
 
-  <!-- Three.js r147 UMD build (deferred so HTML/CSS render instantly; works on http:// and file://) -->
   <script src="js/theme.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
   <script defer src="js/data.js"></script>
-  <script defer src="js/scene3d.js"></script>
+  <script defer src="js/particles.js"></script>
   <script defer src="js/main.js"></script>
 </body>
 </html>

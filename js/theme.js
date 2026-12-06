@@ -37,7 +37,7 @@
     });
 
     if (themeMeta) {
-      themeMeta.setAttribute('content', isLight ? '#f4f6ff' : '#080711');
+      themeMeta.setAttribute('content', isLight ? '#f3f5ef' : '#0b1719');
     }
 
     if (persist) {
@@ -45,6 +45,12 @@
         global.localStorage.setItem('portfolio-theme', isLight ? 'light' : 'dark');
       } catch (e) {}
     }
+  }
+
+  function notifyThemeChange(theme) {
+    global.dispatchEvent(
+      new global.CustomEvent('portfolio-theme-change', { detail: { theme: theme } })
+    );
   }
 
   applyTheme(root.getAttribute('data-theme') === 'light' ? 'light' : 'dark', false);
@@ -56,19 +62,17 @@
       if (doc.startViewTransition && !mobileDevice) {
         doc.startViewTransition(function () {
           applyTheme(next, true);
+          notifyThemeChange(next);
         });
       } else {
         root.classList.add('theme-transitioning');
         applyTheme(next, true);
+        notifyThemeChange(next);
         global.clearTimeout(fallbackTimer);
         fallbackTimer = global.setTimeout(function () {
           root.classList.remove('theme-transitioning');
         }, 520);
       }
-
-      global.dispatchEvent(
-        new global.CustomEvent('portfolio-theme-change', { detail: { theme: next } })
-      );
     });
   });
 })(window, document);

@@ -1,6 +1,6 @@
 /**
- * Main UI controller for Efaz Ahmmed Asfi's Cyber Architect 3D portfolio.
- * Coordinates 3D scene controls, filters, tilt physics, modals, and command palette.
+ * Main UI controller for Efaz Ahmmed Asfi's portfolio.
+ * Coordinates the particle background, filters, tilt effects, modals, and command palette.
  */
 (function (global, doc) {
   'use strict';
@@ -14,11 +14,12 @@
     skillCategory: 'all',
     selectedSkill: null,
     timelineFilter: 'all',
-    activeBeacon: null,
     cmdIndex: 0
   };
 
-  var sceneApi = null;
+  var particleApi = null;
+  var scrollRevealObserver = null;
+  var scrollRevealReady = false;
 
   function $(sel, root) {
     return (root || doc).querySelector(sel);
@@ -26,6 +27,21 @@
 
   function $all(sel, root) {
     return Array.prototype.slice.call((root || doc).querySelectorAll(sel));
+  }
+
+  function observeScrollReveals(scope) {
+    if (!scrollRevealReady) return;
+
+    $all('[data-scroll-reveal]', scope).forEach(function (el) {
+      var delay = el.getAttribute('data-scroll-delay');
+      if (delay) el.style.setProperty('--scroll-delay', delay + 'ms');
+
+      if (scrollRevealObserver) {
+        scrollRevealObserver.observe(el);
+      } else {
+        el.classList.add('is-visible');
+      }
+    });
   }
 
   function initThemeFeedback() {
@@ -88,7 +104,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     Hero, Highlights, Languages, Role Typer & 3D Beacons
+     Hero, Highlights, Languages & Role Typer
      ------------------------------------------------------------------------ */
   function renderProfileSections() {
     var summaryEl = $('#hero-summary');
@@ -161,62 +177,43 @@
     }, 2000);
   }
 
-  function renderBeaconSelector() {
-    var sel = $('#beacon-selector');
-    if (!sel) return;
-    sel.innerHTML = Data.BEACONS_3D.map(function (b) {
-      return (
-        '<button type="button" class="beacon-chip" data-beacon-pick="' +
-        esc(b.id) +
-        '" role="tab">' +
-        esc(b.label) +
-        '</button>'
-      );
-    }).join('');
+  function initHeroGreeting() {
+    var current = $('#hero-greeting-current');
+    var next = $('#hero-greeting-next');
+    if (!current || !next) return;
 
-    sel.addEventListener('click', function (e) {
-      var btn = e.target.closest('[data-beacon-pick]');
-      if (!btn || !sceneApi) return;
-      sceneApi.selectBeacon(btn.getAttribute('data-beacon-pick'));
-    });
+    var greetings = ['Hello', 'Hola', 'Bonjour', 'Ciao', 'Namaste'];
 
-    var pulseBtn = $('#btn-beacon-pulse');
-    if (pulseBtn) {
-      pulseBtn.addEventListener('click', function () {
-        if (sceneApi) sceneApi.emitPulse();
-      });
-    }
+    var motionPreference = global.matchMedia
+      ? global.matchMedia('(prefers-reduced-motion: reduce)')
+      : null;
+    if (motionPreference && motionPreference.matches) return;
 
-    var jumpBtn = $('#btn-beacon-jump');
-    if (jumpBtn) {
-      jumpBtn.addEventListener('click', function () {
-        var b = appState.activeBeacon;
-        if (!b) return;
-        if (b.targetSection === '#projects' && b.filter) {
-          setSkillFilter(null);
-          setProjectFilter(b.filter);
-        } else if (b.targetSection === '#timeline' && b.filter) {
-          setTimelineFilter(b.filter);
+    var currentIndex = 0;
+    var transitionDuration = 180;
+    var interval = 3000;
+
+    function advanceGreeting() {
+      if (motionPreference && motionPreference.matches) return;
+
+      var nextIndex = (currentIndex + 1) % greetings.length;
+      next.textContent = greetings[nextIndex];
+      next.classList.add('is-entering');
+      current.classList.add('is-exiting');
+
+      global.setTimeout(function () {
+        current.classList.remove('is-exiting');
+        next.classList.remove('is-entering');
+        current.textContent = greetings[nextIndex];
+        next.textContent = '';
+        currentIndex = nextIndex;
+        if (!motionPreference || !motionPreference.matches) {
+          global.setTimeout(advanceGreeting, interval - transitionDuration);
         }
-        var target = $(b.targetSection);
-        if (target) target.scrollIntoView({ behavior: 'smooth' });
-      });
+      }, transitionDuration);
     }
-  }
 
-  function updateBeaconInspector(beacon) {
-    appState.activeBeacon = beacon;
-    var sub = $('#beacon-sublabel');
-    var title = $('#beacon-title');
-    var jump = $('#btn-beacon-jump');
-
-    if (sub) sub.textContent = beacon.sublabel;
-    if (title) title.textContent = beacon.label;
-    if (jump) jump.hidden = false;
-
-    $all('[data-beacon-pick]').forEach(function (el) {
-      el.classList.toggle('is-active', el.getAttribute('data-beacon-pick') === beacon.id);
-    });
+    global.setTimeout(advanceGreeting, interval);
   }
 
   /* ------------------------------------------------------------------------
@@ -274,7 +271,7 @@
     }
 
     grid.innerHTML = items
-      .map(function (p) {
+      .map(function (p, index) {
         var statusClass =
           p.statusType === 'live'
             ? 'status-tag--live'
@@ -289,7 +286,11 @@
           : '<span class="eyebrow-label">' + esc(p.categoryLabel) + '</span>';
 
         return (
-          '<article class="glass-panel tilt-card project-card">' +
+          '<article class="glass-panel project-card" data-project-id="' +
+          esc(p.id) +
+          '" data-scroll-reveal data-scroll-delay="' +
+          ((index % 3) * 90) +
+          '">' +
           '<div class="project-card__top">' +
           '<div class="project-glyph">' +
           esc(p.accentGlyph) +
@@ -303,6 +304,7 @@
           '<h3 class="project-card__title">' +
           esc(p.title) +
           '</h3>' +
+          '<div class="project-card__details">' +
           '<p class="project-card__subtitle">' +
           esc(p.subtitle) +
           '</p>' +
@@ -322,12 +324,13 @@
           esc(p.id) +
           '">Inspect &rarr;</button>' +
           '</div>' +
+          '</div>' +
           '</article>'
         );
       })
       .join('');
 
-    bindTiltCards(grid);
+    observeScrollReveals(grid);
   }
 
   function openProjectModal(projectId) {
@@ -399,10 +402,121 @@
   /* ------------------------------------------------------------------------
      Interactive Skills Matrix & Inspector
      ------------------------------------------------------------------------ */
+  var DEVICON_CDN = 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/';
+  var SKILL_LOGO_SOURCES = {
+    Java: DEVICON_CDN + 'java/java-original.svg',
+    Python: DEVICON_CDN + 'python/python-original.svg',
+    C: DEVICON_CDN + 'c/c-original.svg',
+    'C++': DEVICON_CDN + 'cplusplus/cplusplus-original.svg',
+    JavaScript: DEVICON_CDN + 'javascript/javascript-original.svg',
+    HTML5: DEVICON_CDN + 'html5/html5-original.svg',
+    CSS3: DEVICON_CDN + 'css3/css3-original.svg',
+    React: DEVICON_CDN + 'react/react-original.svg',
+    'Node.js': DEVICON_CDN + 'nodejs/nodejs-original.svg',
+    Git: DEVICON_CDN + 'git/git-original.svg',
+    GitHub: DEVICON_CDN + 'github/github-original.svg',
+    Docker: DEVICON_CDN + 'docker/docker-original.svg',
+    'Adobe Photoshop': DEVICON_CDN + 'photoshop/photoshop-plain.svg',
+    'Adobe Illustrator': DEVICON_CDN + 'illustrator/illustrator-plain.svg',
+    'Adobe Premiere Pro': DEVICON_CDN + 'premierepro/premierepro-plain.svg',
+    'DaVinci Resolve': 'https://cdn.simpleicons.org/davinciresolve/ffffff',
+    'Google Workspace': DEVICON_CDN + 'google/google-original.svg'
+  };
+  var SKILL_LOGO_SVGS = {
+    Microservices:
+      '<svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.4"><path d="M24 13v8M24 27v8M13 24h8M27 24h8"/><rect x="18" y="4" width="12" height="9" rx="2"/><rect x="18" y="35" width="12" height="9" rx="2"/><rect x="4" y="18" width="9" height="12" rx="2"/><rect x="35" y="18" width="9" height="12" rx="2"/></g></svg>',
+    'Cloud Platforms':
+      '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M13 35h22a8 8 0 0 0 1-16 12 12 0 0 0-23-2 9 9 0 0 0 0 18Z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    'Microsoft Office Suite':
+      '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="currentColor" d="M4 5h18v18H4zM26 5h18v18H26zM4 27h18v18H4zM26 27h18v18H26z"/></svg>'
+  };
+
+  function renderSkillLogoCloud() {
+    var track = $('#skills-logo-track');
+    if (!track || track.childElementCount) return;
+
+    var seenSkills = Object.create(null);
+    var skills = [];
+    Data.SKILL_GROUPS.forEach(function (group) {
+      group.items.forEach(function (skill) {
+        if (!seenSkills[skill]) {
+          seenSkills[skill] = true;
+          skills.push(skill);
+        }
+      });
+    });
+
+    function renderItem(skill) {
+      var source = SKILL_LOGO_SOURCES[skill];
+      var icon = SKILL_LOGO_SVGS[skill];
+      var initials = skill
+        .replace(/[+./]/g, ' ')
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map(function (part) {
+          return part.charAt(0);
+        })
+        .join('')
+        .toUpperCase();
+      var content;
+
+      if (source) {
+        content =
+          '<span class="skills-logo-cloud__fallback" aria-hidden="true">' +
+          esc(initials) +
+          '</span><img class="skills-logo-cloud__icon" src="' +
+          esc(source) +
+          '" alt="" loading="eager" decoding="async" data-skill-logo="' +
+          esc(skill) +
+          '">';
+      } else if (icon) {
+        content = '<span class="skills-logo-cloud__icon">' + icon + '</span>';
+      } else {
+        console.error('Missing technology logo for "' + skill + '".');
+        content =
+          '<span class="skills-logo-cloud__fallback skills-logo-cloud__fallback--visible" aria-hidden="true">' +
+          esc(initials) +
+          '</span>';
+      }
+
+      return (
+        '<span class="skills-logo-cloud__item" role="listitem" aria-label="' +
+        esc(skill) +
+        '" title="' +
+        esc(skill) +
+        '">' +
+        content +
+        '</span>'
+      );
+    }
+
+    var itemsMarkup = skills.map(renderItem).join('');
+    track.innerHTML =
+      '<div class="skills-logo-cloud__group" role="list" aria-label="Technology stack">' +
+      itemsMarkup +
+      '</div><div class="skills-logo-cloud__group" aria-hidden="true">' +
+      itemsMarkup +
+      '</div>';
+
+    $all('img[data-skill-logo]', track).forEach(function (image) {
+      image.addEventListener(
+        'error',
+        function () {
+          image.hidden = true;
+          image.parentElement.classList.add('is-fallback');
+          console.error('Unable to load technology logo for "' + image.getAttribute('data-skill-logo') + '".');
+        },
+        { once: true }
+      );
+    });
+  }
+
   function renderSkills() {
     var tabsEl = $('#skills-tabs');
     var groupsEl = $('#skills-groups-container');
     if (!tabsEl || !groupsEl) return;
+    renderSkillLogoCloud();
 
     var tabDefs = [{ id: 'all', label: 'All Skills' }].concat(
       Data.SKILL_GROUPS.map(function (g) {
@@ -432,9 +546,11 @@
     });
 
     groupsEl.innerHTML = visibleGroups
-      .map(function (g) {
+      .map(function (g, index) {
         return (
-          '<div class="skill-group">' +
+          '<div class="skill-group" data-scroll-reveal data-scroll-delay="' +
+          (index * 70) +
+          '">' +
           '<h3 class="skill-group__title">' +
           esc(g.label) +
           '</h3>' +
@@ -458,6 +574,8 @@
         );
       })
       .join('');
+
+    observeScrollReveals(groupsEl);
   }
 
   function selectSkill(skill) {
@@ -500,7 +618,7 @@
       filterBtn.hidden = matches.length === 0;
     }
 
-    if (sceneApi) sceneApi.emitPulse();
+    if (particleApi) particleApi.emitPulse();
   }
 
   /* ------------------------------------------------------------------------
@@ -525,7 +643,7 @@
     });
 
     list.innerHTML = items
-      .map(function (item) {
+      .map(function (item, index) {
         var bulletsHtml =
           item.bullets && item.bullets.length
             ? '<ul class="timeline-bullets">' +
@@ -538,7 +656,9 @@
             : '';
 
         return (
-          '<article class="glass-panel timeline-item">' +
+          '<article class="glass-panel timeline-item" data-scroll-reveal data-scroll-delay="' +
+          ((index % 2) * 100) +
+          '">' +
           '<div class="timeline-item__head">' +
           '<span class="timeline-badge">' +
           esc(item.badge) +
@@ -558,10 +678,12 @@
         );
       })
       .join('');
+
+    observeScrollReveals(list);
   }
 
   /* ------------------------------------------------------------------------
-     3D Tilt Cards & Custom Cursor
+     Tilt Cards & Custom Cursor
      ------------------------------------------------------------------------ */
   function bindTiltCards(scope) {
     var prefersReduced =
@@ -578,8 +700,8 @@
         var rect = card.getBoundingClientRect();
         var x = e.clientX - rect.left;
         var y = e.clientY - rect.top;
-        var rx = ((y / rect.height) - 0.5) * -7;
-        var ry = ((x / rect.width) - 0.5) * 7;
+        var rx = ((y / rect.height) - 0.5) * -2.5;
+        var ry = ((x / rect.width) - 0.5) * 2.5;
         card.style.setProperty('--rx', rx.toFixed(2) + 'deg');
         card.style.setProperty('--ry', ry.toFixed(2) + 'deg');
         card.style.setProperty('--mx', x.toFixed(1) + 'px');
@@ -590,32 +712,6 @@
         card.style.setProperty('--rx', '0deg');
         card.style.setProperty('--ry', '0deg');
       });
-    });
-  }
-
-  function initPortraitDepth() {
-    var stage = $('.hero-stage-ui');
-    var finePointer =
-      global.matchMedia && global.matchMedia('(hover: hover) and (pointer: fine)').matches;
-    var prefersReduced =
-      global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!stage || !finePointer || prefersReduced) return;
-
-    stage.addEventListener(
-      'pointermove',
-      function (e) {
-        var rect = stage.getBoundingClientRect();
-        var x = (e.clientX - rect.left) / Math.max(1, rect.width) - 0.5;
-        var y = (e.clientY - rect.top) / Math.max(1, rect.height) - 0.5;
-        stage.style.setProperty('--portrait-tilt-x', (y * -9).toFixed(2) + 'deg');
-        stage.style.setProperty('--portrait-tilt-y', (x * 10).toFixed(2) + 'deg');
-      },
-      { passive: true }
-    );
-
-    stage.addEventListener('pointerleave', function () {
-      stage.style.setProperty('--portrait-tilt-x', '0deg');
-      stage.style.setProperty('--portrait-tilt-y', '0deg');
     });
   }
 
@@ -644,7 +740,7 @@
         doc.body.style.setProperty('--pointer-x', ((tx / global.innerWidth) * 100).toFixed(2) + '%');
         doc.body.style.setProperty('--pointer-y', ((ty / global.innerHeight) * 100).toFixed(2) + '%');
 
-        var interactive = e.target.closest('a, button, input, select, textarea, .hero-3d-hitbox');
+        var interactive = e.target.closest('a, button, input, select, textarea');
         doc.body.classList.toggle('is-cursor-hover', Boolean(interactive));
       },
       { passive: true }
@@ -668,23 +764,28 @@
      Scroll Observers (Reveal, Progress, Scrollspy, Timeline Spine)
      ------------------------------------------------------------------------ */
   function initScrollMechanics() {
-    var reveals = $all('.reveal');
-    if ('IntersectionObserver' in global) {
-      var obs = new IntersectionObserver(
+    var reduceMotion =
+      global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    scrollRevealReady = true;
+    var reveals = $all('.reveal, [data-scroll-reveal]');
+    if ('IntersectionObserver' in global && !reduceMotion) {
+      scrollRevealObserver = new IntersectionObserver(
         function (entries) {
           entries.forEach(function (entry) {
             if (entry.isIntersecting) {
               var delay = entry.target.getAttribute('data-reveal-delay');
-              if (delay) entry.target.style.transitionDelay = delay + 'ms';
+              var scrollDelay = entry.target.getAttribute('data-scroll-delay');
+              if (delay) entry.target.style.setProperty('--scroll-delay', delay + 'ms');
+              if (scrollDelay) entry.target.style.setProperty('--scroll-delay', scrollDelay + 'ms');
               entry.target.classList.add('is-visible');
-              obs.unobserve(entry.target);
+              scrollRevealObserver.unobserve(entry.target);
             }
           });
         },
-        { threshold: 0.1 }
+        { threshold: 0.14, rootMargin: '0px 0px -7% 0px' }
       );
       reveals.forEach(function (el) {
-        obs.observe(el);
+        scrollRevealObserver.observe(el);
       });
     } else {
       reveals.forEach(function (el) {
@@ -696,7 +797,7 @@
     var spineFill = $('#timeline-spine-fill');
     var timelineSec = $('#timeline');
     var heroSec = $('#hero');
-    var navLinks = $all('.nav-link');
+    var navLinks = $all('.site-menu__link');
     var sections = navLinks
       .map(function (link) {
         return $('#' + link.getAttribute('data-section'));
@@ -740,14 +841,17 @@
      ------------------------------------------------------------------------ */
   function initStudioDrawer() {
     var studio = $('#theme-studio');
-    var toggleBtn = $('#btn-studio-toggle');
+    var toggleBtn = $('#btn-particle-toggle');
     var closeBtn = $('#btn-studio-close');
-    var heroFocusBtn = $('#btn-hero-3d-focus');
+    var particleSettingsBtn = $('#btn-particle-settings');
 
     function setOpen(open) {
       if (!studio) return;
       studio.hidden = !open;
       if (toggleBtn) toggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (particleSettingsBtn) {
+        particleSettingsBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      }
     }
 
     if (toggleBtn) {
@@ -760,49 +864,43 @@
         setOpen(false);
       });
     }
-    if (heroFocusBtn) {
-      heroFocusBtn.addEventListener('click', function () {
+    if (particleSettingsBtn) {
+      particleSettingsBtn.addEventListener('click', function () {
         setOpen(true);
-        if (sceneApi) sceneApi.emitPulse();
+        if (particleApi) particleApi.emitPulse();
       });
     }
 
     var motionInput = $('#ctrl-motion');
     var densityInput = $('#ctrl-density');
-    var wireInput = $('#ctrl-wireframe');
-    var rotateInput = $('#ctrl-autorotate');
+    var driftInput = $('#ctrl-drift');
     var pulseBtn = $('#btn-studio-pulse');
     var resetBtn = $('#btn-studio-reset');
 
     if (motionInput) {
       motionInput.addEventListener('input', function () {
-        if (sceneApi) sceneApi.setOptions({ motionScale: parseFloat(motionInput.value) });
+        if (particleApi) particleApi.setOptions({ motionScale: parseFloat(motionInput.value) });
       });
     }
     if (densityInput) {
       densityInput.addEventListener('input', function () {
-        if (sceneApi) sceneApi.setOptions({ particleDensity: parseFloat(densityInput.value) });
+        if (particleApi) particleApi.setOptions({ particleDensity: parseFloat(densityInput.value) });
       });
     }
-    if (wireInput) {
-      wireInput.addEventListener('change', function () {
-        if (sceneApi) sceneApi.setOptions({ wireframe: wireInput.checked });
-      });
-    }
-    if (rotateInput) {
-      rotateInput.addEventListener('change', function () {
-        if (sceneApi) sceneApi.setOptions({ autoRotate: rotateInput.checked });
+    if (driftInput) {
+      driftInput.addEventListener('change', function () {
+        if (particleApi) particleApi.setOptions({ drift: driftInput.checked });
       });
     }
     if (pulseBtn) {
       pulseBtn.addEventListener('click', function () {
-        if (sceneApi) sceneApi.emitPulse();
+        if (particleApi) particleApi.emitPulse();
       });
     }
     if (resetBtn) {
       resetBtn.addEventListener('click', function () {
-        if (sceneApi) sceneApi.resetCamera();
-        showToast('3D camera reset');
+        if (particleApi) particleApi.reset();
+        showToast('Particle field reset');
       });
     }
   }
@@ -877,9 +975,9 @@
 
     [
       { label: 'Overview', target: '#hero' },
-      { label: 'Projects', target: '#projects' },
-      { label: 'Skills', target: '#skills' },
       { label: 'Journey', target: '#timeline' },
+      { label: 'Skills', target: '#skills' },
+      { label: 'Projects', target: '#projects' },
       { label: 'Contact', target: '#contact' }
     ].forEach(function (nav) {
       cmds.push({
@@ -905,11 +1003,11 @@
     });
 
     cmds.push({
-      title: 'Pulse 3D',
-      sub: 'Emit energy wave',
-      tag: '3D',
+      title: 'Particle burst',
+      sub: 'Scatter the background particles',
+      tag: 'Visual',
       run: function () {
-        if (sceneApi) sceneApi.emitPulse();
+        if (particleApi) particleApi.emitPulse();
       }
     });
 
@@ -1134,19 +1232,41 @@
       printBtn.addEventListener('click', printFullCV);
     }
 
-    var mobileBtn = $('#btn-mobile-menu');
-    var mobileDrawer = $('#mobile-drawer');
-    if (mobileBtn && mobileDrawer) {
-      mobileBtn.addEventListener('click', function () {
-        var nextHidden = !mobileDrawer.hidden;
-        mobileDrawer.hidden = nextHidden;
-        mobileBtn.setAttribute('aria-expanded', nextHidden ? 'false' : 'true');
+    var menuToggle = $('#btn-mobile-menu');
+    var siteMenu = $('#site-menu');
+    if (menuToggle && siteMenu) {
+      function setMenuOpen(open) {
+        menuToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        menuToggle.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
+        siteMenu.setAttribute('aria-hidden', open ? 'false' : 'true');
+        siteMenu.inert = !open;
+        siteMenu.classList.toggle('is-open', open);
+      }
+
+      menuToggle.addEventListener('click', function () {
+        setMenuOpen(menuToggle.getAttribute('aria-expanded') !== 'true');
       });
 
-      mobileDrawer.addEventListener('click', function (e) {
-        if (e.target.closest('.mobile-nav__link')) {
-          mobileDrawer.hidden = true;
-          mobileBtn.setAttribute('aria-expanded', 'false');
+      siteMenu.addEventListener('click', function (e) {
+        if (e.target.closest('.site-menu__link')) {
+          setMenuOpen(false);
+        }
+      });
+
+      doc.addEventListener('click', function (e) {
+        if (
+          menuToggle.getAttribute('aria-expanded') === 'true' &&
+          !siteMenu.contains(e.target) &&
+          !menuToggle.contains(e.target)
+        ) {
+          setMenuOpen(false);
+        }
+      });
+
+      doc.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && menuToggle.getAttribute('aria-expanded') === 'true') {
+          setMenuOpen(false);
+          menuToggle.focus();
         }
       });
     }
@@ -1155,13 +1275,12 @@
   function init() {
     initThemeFeedback();
     renderProfileSections();
-    renderBeaconSelector();
     renderProjects();
     renderSkills();
     renderTimeline();
     bindGlobalClicks();
     bindTiltCards(doc);
-    initPortraitDepth();
+    initHeroGreeting();
     initRoleTyper();
     initCustomCursor();
     initScrollMechanics();
@@ -1169,16 +1288,14 @@
     initContactForm();
     initCommandPalette();
 
-    if (global.Portfolio3D) {
-      sceneApi = global.Portfolio3D.create({
-        canvas: $('#webgl-canvas'),
-        overlay: $('#beacon-overlay'),
-        hitbox: $('#hero-3d-hitbox'),
-        beacons: Data.BEACONS_3D,
-        onBeaconSelect: updateBeaconInspector
+    if (!global.ParticleField) {
+      console.error('Particle background failed to load: ParticleField is unavailable.');
+    } else {
+      particleApi = global.ParticleField.create({
+        canvas: $('#particle-canvas')
       });
 
-      if (sceneApi.lowPowerMode) {
+      if (particleApi.lowPowerMode) {
         var motionControl = $('#ctrl-motion');
         var densityControl = $('#ctrl-density');
         if (motionControl) motionControl.value = '0.7';
@@ -1187,9 +1304,6 @@
     }
 
     selectSkill('Python');
-    if (Data.BEACONS_3D[0] && sceneApi) {
-      sceneApi.selectBeacon(Data.BEACONS_3D[0].id);
-    }
   }
 
   if (doc.readyState === 'loading') {
