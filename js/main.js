@@ -190,14 +190,25 @@
     if (motionPreference && motionPreference.matches) return;
 
     var currentIndex = 0;
-    var transitionDuration = 180;
+    var transitionDuration = 1050;
     var interval = 3000;
+
+    function renderGreetingCharacters(element, greeting) {
+      element.textContent = '';
+      Array.from(greeting).forEach(function (character, index) {
+        var span = doc.createElement('span');
+        span.className = 'hero-title__greeting-character';
+        span.style.setProperty('--character-index', index);
+        span.textContent = character;
+        element.appendChild(span);
+      });
+    }
 
     function advanceGreeting() {
       if (motionPreference && motionPreference.matches) return;
 
       var nextIndex = (currentIndex + 1) % greetings.length;
-      next.textContent = greetings[nextIndex];
+      renderGreetingCharacters(next, greetings[nextIndex]);
       next.classList.add('is-entering');
       current.classList.add('is-exiting');
 

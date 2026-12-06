@@ -21,6 +21,10 @@ An interactive, zero-build personal portfolio and CV web application for **Efaz 
 ```text
 E:\efaz portfolio web\
 ├── index.html          # Semantic page layout, modals, command palette, and particle controls
+├── assets/
+│   ├── ea-monogram-logo.png
+│   ├── favicon.png
+│   └── profile-portrait.png
 ├── css/
 │   └── styles.css      # Editorial theme, responsive layouts, animation & print CSS
 ├── js/

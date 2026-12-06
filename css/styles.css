@@ -4055,13 +4055,20 @@ img.skills-logo-cloud__icon {
     opacity: 0;
   }
 
-  .hero-title__greeting-word.is-entering {
+  #hero-greeting-next.is-entering {
     visibility: visible;
-    animation: heroGreetingEnter 180ms ease both;
+    animation: heroGreetingEnter 1050ms linear both;
   }
 
   .hero-title__greeting-word.is-exiting {
-    animation: heroGreetingExit 180ms ease both;
+    position: absolute;
+    animation: heroGreetingExit 1050ms linear both;
+  }
+
+  .hero-title__greeting-character {
+    display: inline-block;
+    animation: heroGreetingCharacterIn 450ms linear both;
+    animation-delay: calc(var(--character-index) * 80ms);
   }
 
   .hero-title__greeting-world {
@@ -4090,28 +4097,127 @@ img.skills-logo-cloud__icon {
   }
 
   @keyframes heroGreetingEnter {
-    from {
+    0% {
       opacity: 0;
       transform: translateY(10px);
     }
-
-    to {
+    9% {
+      opacity: 0.19;
+      transform: translateY(8px);
+    }
+    18% {
+      opacity: 0.68;
+      transform: translateY(3px);
+    }
+    27% {
+      opacity: 1;
+      transform: translateY(-1.2px);
+    }
+    36% {
+      opacity: 1;
+      transform: translateY(-1.6px);
+    }
+    45% {
+      opacity: 0.974;
+      transform: translateY(-0.9px);
+    }
+    55% {
+      opacity: 0.985;
+      transform: translateY(-0.15px);
+    }
+    65% {
+      opacity: 0.978;
+      transform: none;
+    }
+    90% {
+      opacity: 0.991;
+      transform: none;
+    }
+    100% {
       opacity: 1;
       transform: none;
     }
   }
 
   @keyframes heroGreetingExit {
-    from {
+    0% {
       opacity: 1;
       filter: blur(0);
       transform: none;
     }
-
-    to {
+    9% {
+      opacity: 0.806;
+      filter: blur(1.55px);
+      transform: translateX(7.75px) translateY(-7.75px) scale(1.194);
+    }
+    18% {
+      opacity: 0.315;
+      filter: blur(5.48px);
+      transform: translateX(27.5px) translateY(-27.5px) scale(1.688);
+    }
+    27% {
+      opacity: 0;
+      filter: blur(8.97px);
+      transform: translateX(44.87px) translateY(-44.87px) scale(2.122);
+    }
+    36% {
+      opacity: 0;
+      filter: blur(9.25px);
+      transform: translateX(46.29px) translateY(-46.29px) scale(2.157);
+    }
+    45% {
+      opacity: 0;
+      filter: blur(8.71px);
+      transform: translateX(43.52px) translateY(-43.52px) scale(2.088);
+    }
+    55% {
+      opacity: 0;
+      filter: blur(8.12px);
+      transform: translateX(40.59px) translateY(-40.59px) scale(2.015);
+    }
+    67% {
+      opacity: 0;
+      filter: blur(7.82px);
+      transform: translateX(39.12px) translateY(-39.12px) scale(1.978);
+    }
+    86% {
+      opacity: 0;
+      filter: blur(7.93px);
+      transform: translateX(39.64px) translateY(-39.64px) scale(1.991);
+    }
+    100% {
       opacity: 0;
       filter: blur(8px);
       transform: translateX(40px) translateY(-40px) scale(2);
+    }
+  }
+
+  @keyframes heroGreetingCharacterIn {
+    0% {
+      opacity: 0;
+      filter: blur(8px);
+      transform: translateY(10px);
+    }
+    22% {
+      opacity: 0.275;
+      filter: blur(5.8px);
+      transform: translateY(7.24px);
+    }
+    44% {
+      opacity: 0.583;
+      filter: blur(3.33px);
+      transform: translateY(4.14px);
+    }
+    67% {
+      opacity: 0.902;
+      filter: blur(0.78px);
+      transform: translateY(0.97px);
+    }
+    90%,
+    100% {
+      opacity: 1;
+      filter: blur(0);
+      transform: none;
     }
   }
 
@@ -4120,8 +4226,9 @@ img.skills-logo-cloud__icon {
       display: none;
     }
 
-    .hero-title__greeting-word.is-entering,
-    .hero-title__greeting-word.is-exiting {
+    #hero-greeting-next.is-entering,
+    .hero-title__greeting-word.is-exiting,
+    .hero-title__greeting-character {
       animation: none;
       filter: none;
       opacity: 1;
@@ -4891,5 +4998,40 @@ img.skills-logo-cloud__icon {
 
   .contact-intro__link {
     display: none;
+  }
+}
+
+.brand .brand__mark,
+.footer-brand__name .brand__mark {
+  display: block;
+  width: 64px;
+  height: 30px;
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  box-shadow: none;
+  font-size: initial;
+  letter-spacing: normal;
+}
+
+.brand__logo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+html[data-theme='light'] .brand__logo {
+  filter: brightness(0.56) saturate(1.05);
+}
+
+@media (max-width: 760px) {
+  .brand .brand__mark {
+    width: 56px;
+    height: 26px;
   }
 }
