@@ -4762,6 +4762,166 @@ img.skills-logo-cloud__icon {
   }
 }
 
+/* Color cycling animation for status dot */
+@keyframes color-cycle {
+  0% { background: var(--primary); }
+  33% { background: #10b981; }
+  66% { background: #8b5cf6; }
+  100% { background: var(--primary); }
+}
+
+.status-dot::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: var(--primary-ink);
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  animation: color-cycle 3s infinite;
+  z-index: -1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .status-dot::after {
+    animation: none;
+  }
+}
+
+/* Pulsing CTA link */
+.contact-intro__link {
+  display: grid;
+  width: 9rem;
+  height: 9rem;
+  place-items: center;
+  padding: 1rem;
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--primary-ink);
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-align: center;
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1), background-color 300ms ease, box-shadow 300ms ease;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+  position: relative;
+  overflow: hidden;
+}
+
+.contact-intro__link::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at center, rgba(255,255,255,0.2) 0%, transparent 70%);
+  opacity: 0;
+  transition: opacity 300ms ease;
+  z-index: 0;
+}
+
+.contact-intro__link:hover {
+  transform: rotate(-6deg) scale(1.06) translateY(-3px);
+  background: color-mix(in srgb, var(--primary) 20%, transparent);
+  box-shadow: 0 8px 12px rgba(0,0,0,0.15);
+}
+
+.contact-intro__link:hover::before {
+  opacity: 1;
+}
+
+/* Card hover effects */
+.contact-card {
+  transition: all 400ms cubic-bezier(0.22, 1, 0.36, 1), transform 400ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.contact-card:hover {
+  transform: translateY(-5px) rotateX(5deg) rotateY(10deg) scale(1.02);
+  box-shadow: 0 12px 24px rgba(0,0,0,0.1);
+}
+
+.contact-card__value:hover {
+  color: var(--primary);
+  transform: translateY(-2px);
+}
+
+/* Form field focus enhancements */
+.form-row input:focus,
+.form-row select:focus,
+.form-row textarea:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 18%, transparent);
+  outline: none;
+  transform: scale(1.03);
+  transition: all 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.form-typing-hint {
+  margin-top: 0.5rem;
+  font-size: 0.75rem;
+  color: var(--text-soft);
+  opacity: 0.7;
+  transition: opacity 200ms ease, transform 300ms ease;
+  transform: translateY(0);
+}
+
+.form-typing-hint.show {
+  opacity: 1;
+  transform: translateY(-5px);
+}
+
+/* Copy button feedback */
+#btn-copy-draft {
+  transition: all 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+#btn-copy-draft:active {
+  transform: scale(0.95);
+}
+
+#btn-copy-draft.copied {
+  background: var(--primary);
+  color: var(--primary-ink);
+  transform: scale(1.05);
+  box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+}
+
+#btn-copy-draft.copied::after {
+  content: 'Copied!';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-intro__link,
+  .contact-intro__link::before,
+  .contact-card,
+  .contact-card__value,
+  .form-row input,
+  .form-row select,
+  .form-row textarea,
+  .form-typing-hint,
+  #btn-copy-draft {
+    animation: none !important;
+    transition: none !important;
+  }
+  .contact-intro__link:hover,
+  .contact-card:hover {
+    transform: none !important;
+  }
+}
+
 .contact-vibe-pills {
   display: flex;
   flex-wrap: wrap;

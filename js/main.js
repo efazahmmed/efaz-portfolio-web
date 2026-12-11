@@ -916,6 +916,132 @@
     }
   }
 
+  function initContactSection() {
+    var statusPill = $('.contact-status-pill');
+    var statusDot = $('.status-dot');
+    var ctaLink = $('.contact-intro__link');
+    var contactCards = $all('.contact-card');
+    var formFields = $all('.form-row input, .form-row select, .form-row textarea');
+    var typingHint = $('#form-typing-hint');
+    var messageInput = $('#cf-message');
+
+    // Status pill hover: cycle colors
+    if (statusPill && statusDot) {
+      var colorCycle = false;
+      statusPill.addEventListener('mouseenter', function () {
+        if (!colorCycle) {
+          colorCycle = true;
+          statusDot.style.animation = 'color-cycle 1.5s infinite, pulse-dot 2s infinite';
+        }
+      });
+      statusPill.addEventListener('mouseleave', function () {
+        colorCycle = false;
+        statusDot.style.animation = 'pulse-dot 2s infinite';
+      });
+    }
+
+    // CTA link hover: emit pulse particles
+    if (ctaLink) {
+      ctaLink.addEventListener('mouseenter', function () {
+        if (typeof particleApi !== 'undefined' && particleApi) {
+          particleApi.emitPulse();
+        }
+      });
+    }
+
+    // Contact cards: 3D tilt on hover
+    contactCards.forEach(function (card) {
+      card.addEventListener('mousemove', function (e) {
+        var rect = card.getBoundingClientRect();
+        var x = e.clientX - rect.left;
+        var y = e.clientY - rect.top;
+        var centerX = rect.width / 2;
+        var centerY = rect.height / 2;
+        var rotateY = (x - centerX) / centerX * 8;
+        var rotateX = (centerY - y) / centerY * 8;
+        card.style.transform = 'perspective(1000px) rotateX(' + rotateX + 'deg) rotateY(' + rotateY + 'deg) scale(1.02)';
+      });
+      card.addEventListener('mouseleave', function () {
+        card.style.transform = '';
+      });
+    });
+
+    // Form field focus interactions
+    formFields.forEach(function (field) {
+      field.addEventListener('focus', function () {
+        field.style.transform = 'scale(1.03)';
+        field.style.transition = 'all 300ms cubic-bezier(0.22, 1, 0.36, 1)';
+        if (field.id === 'cf-message' && typingHint) {
+          typingHint.classList.add('show');
+        }
+      });
+      field.addEventListener('blur', function () {
+        field.style.transform = '';
+        if (field.id === 'cf-message' && typingHint) {
+          typingHint.classList.remove('show');
+        }
+      });
+    });
+
+    // Enhanced typing hint
+    if (messageInput && typingHint) {
+      messageInput.addEventListener('input', function () {
+        var len = messageInput.value.length;
+        if (len === 0) {
+          typingHint.textContent = 'Type a message to unlock the magic ✨';
+        } else if (len < 20) {
+          typingHint.textContent = '✍️ Keep going, tell me more...';
+        } else if (len < 100) {
+          typingHint.textContent = '⚡ Great detail! I love it.';
+        } else {
+          typingHint.textContent = '🚀 Epic proposal incoming!';
+        }
+      });
+    }
+
+    // Heading micro-interaction: typewriter effect on scroll into view
+    var contactIntro = $('#contact');
+    var heading = contactIntro ? contactIntro.querySelector('h2') : null;
+    if (heading) {
+      var originalHTML = heading.innerHTML;
+      var hasAnimated = false;
+      var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting && !hasAnimated) {
+            hasAnimated = true;
+            heading.style.opacity = '0';
+            heading.innerHTML = '';
+
+            var charIdx = 0;
+            var currentHTML = '';
+            function type() {
+              if (charIdx < originalHTML.length) {
+                if (originalHTML[charIdx] === '<') {
+                  var endTag = originalHTML.indexOf('>', charIdx);
+                  currentHTML += originalHTML.slice(charIdx, endTag + 1);
+                  charIdx = endTag + 1;
+                } else {
+                  currentHTML += originalHTML[charIdx];
+                  charIdx++;
+                }
+                heading.innerHTML = currentHTML;
+                setTimeout(type, 30);
+              }
+            }
+
+            setTimeout(function () {
+              heading.style.transition = 'opacity 400ms ease';
+              heading.style.opacity = '1';
+              type();
+            }, 200);
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.3 });
+      observer.observe(contactIntro);
+    }
+  }
+
   function initContactForm() {
     var form = $('#contact-form');
     var copyBtn = $('#btn-copy-draft');
@@ -1027,6 +1153,12 @@
         }
 
         copyText(full, 'Formatted message copied to clipboard ✨');
+
+        // Visual feedback on copy button
+        copyBtn.classList.add('copied');
+        setTimeout(function () {
+          copyBtn.classList.remove('copied');
+        }, 2000);
       });
     }
   }
@@ -1358,6 +1490,7 @@
     initCustomCursor();
     initScrollMechanics();
     initStudioDrawer();
+    initContactSection();
     initContactForm();
     initCommandPalette();
 
