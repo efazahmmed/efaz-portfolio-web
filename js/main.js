@@ -920,11 +920,15 @@
     var form = $('#contact-form');
     var copyBtn = $('#btn-copy-draft');
     var feedback = $('#form-feedback');
+    var topicSelect = $('#cf-topic');
+    var messageInput = $('#cf-message');
+    var vibePills = $all('.vibe-pill');
+    var typingHint = $('#form-typing-hint');
 
     function buildMessage() {
       var name = ($('#cf-name').value || '').trim();
-      var topic = $('#cf-topic').value;
-      var msg = ($('#cf-message').value || '').trim();
+      var topic = topicSelect.value;
+      var msg = (messageInput.value || '').trim();
       if (!name || !msg) {
         if (feedback) {
           feedback.classList.add('is-error');
@@ -942,6 +946,49 @@
       };
     }
 
+    function syncVibePill() {
+      if (!topicSelect || vibePills.length === 0) return;
+      vibePills.forEach(function (pill) {
+        if (pill.dataset.topic === topicSelect.value) {
+          vibePills.forEach(function (p) { return p.classList.remove('active'); });
+          pill.classList.add('active');
+        }
+      });
+    }
+
+    if (vibePills.length > 0) {
+      vibePills.forEach(function (pill) {
+        pill.addEventListener('click', function () {
+          vibePills.forEach(function (p) { return p.classList.remove('active'); });
+          pill.classList.add('active');
+          if (topicSelect) {
+            topicSelect.value = pill.dataset.topic;
+            showToast('Topic updated: ' + pill.dataset.topic);
+          }
+        });
+      });
+    }
+
+    if (topicSelect) {
+      topicSelect.addEventListener('change', syncVibePill);
+      syncVibePill();
+    }
+
+    if (messageInput && typingHint) {
+      messageInput.addEventListener('input', function () {
+        var len = messageInput.value.length;
+        if (len === 0) {
+          typingHint.textContent = 'Type a message to unlock the magic ✨';
+        } else if (len < 20) {
+          typingHint.textContent = '✍️ Keep going, tell me more...';
+        } else if (len < 100) {
+          typingHint.textContent = '⚡ Great detail! I love it.';
+        } else {
+          typingHint.textContent = '🚀 Epic proposal incoming!';
+        }
+      });
+    }
+
     if (form) {
       form.addEventListener('submit', function (e) {
         e.preventDefault();
@@ -955,7 +1002,16 @@
           '&body=' +
           encodeURIComponent(draft.body);
         if (feedback) feedback.textContent = 'Opening your email app with the formatted draft...';
-        global.location.href = mailtoUrl;
+
+        // Fun feedback
+        showToast('✨ Launching message draft!');
+        if (typeof particleApi !== 'undefined' && particleApi) {
+          particleApi.emitPulse();
+        }
+
+        setTimeout(function () {
+          global.location.href = mailtoUrl;
+        }, 300);
       });
     }
 
@@ -964,7 +1020,13 @@
         var draft = buildMessage();
         if (!draft) return;
         var full = 'To: ' + Data.PROFILE.email + '\nSubject: ' + draft.subject + '\n\n' + draft.body;
-        copyText(full, 'Formatted message copied to clipboard');
+
+        // Fun feedback
+        if (typeof particleApi !== 'undefined' && particleApi) {
+          particleApi.emitPulse();
+        }
+
+        copyText(full, 'Formatted message copied to clipboard ✨');
       });
     }
   }

@@ -449,6 +449,9 @@
           <div>
             <span class="eyebrow-label">04 / SAY HELLO</span>
             <h2>Have an idea?<br /><em>Let's build it.</em></h2>
+            <div class="contact-status-pill">
+              <span class="status-dot"></span> Online &amp; coding — Let's build something epic ✨
+            </div>
             <p>For software projects, research, or collaboration, send me a message.</p>
           </div>
           <a class="contact-intro__link" href="#contact-form">
@@ -494,6 +497,12 @@
 
           <form id="contact-form" class="glass-panel contact-form reveal" data-reveal-delay="120" novalidate>
             <h3>Direct Message</h3>
+            <div class="contact-vibe-pills" aria-label="Quick topic selector">
+              <button type="button" class="vibe-pill active" data-topic="Full-Stack Software Engineering">🚀 Software Eng</button>
+              <button type="button" class="vibe-pill" data-topic="MARISAFE / Climate AI Research">🧠 AI & Climate</button>
+              <button type="button" class="vibe-pill" data-topic="DIU SEC / Events">🌟 Community / SEC</button>
+              <button type="button" class="vibe-pill" data-topic="General">☕ Coffee Chat</button>
+            </div>
 
             <div class="form-row">
               <label for="cf-name">Name</label>
@@ -519,6 +528,7 @@
                 placeholder="Write a message..."
                 required
               ></textarea>
+              <div id="form-typing-hint" class="form-typing-hint">Type a message to unlock the magic ✨</div>
             </div>
 
             <div id="form-feedback" class="form-feedback" aria-live="polite"></div>
