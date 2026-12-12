@@ -1494,8 +1494,22 @@
     initContactForm();
     initCommandPalette();
 
-    if (!global.ParticleField) {
-      console.error('Particle background failed to load: ParticleField is unavailable.');
+    initLogoEntrance();
+
+    function initLogoEntrance() {
+    var mark = $('#brand__mark');
+    var text = $('#brand__text');
+    if (!mark || !text) return;
+
+    // Trigger the entrance animations
+    mark.classList.add('brand__mark--opened');
+    text.classList.add('brand__text--opened');
+}
+
+// Make Data available on global for init() to reference
+global.PortfolioData = global.PortfolioData || {};
+
+function init() {
     } else {
       particleApi = global.ParticleField.create({
         canvas: $('#particle-canvas')
